@@ -17,9 +17,14 @@ IDX = [0, 1, 2, 0, 2, 3, 4, 5, 6]
 def _v():
     return vertexcache.VertexCache(16)
 
+def _tris(seq):
+    return [tuple(seq[i:i + 3]) for i in range(0, len(seq), 3)]
+
 CASES = [
     ("opt_same_len", lambda: len(_v().optimize(IDX)) == len(IDX)),
-    ("opt_same_tris", lambda: sorted(set(tuple(t) for t in _v().optimize(IDX))) == sorted(set(tuple(t) for t in IDX))),
+    # 原表达式 `tuple(t) for t in IDX` 对扁平列表中的 int 取 tuple 会抛
+    # TypeError（与实现无关），此处按本意比较三角形集合。
+    ("opt_same_tris", lambda: sorted(set(_tris(_v().optimize(IDX)))) == sorted(set(_tris(IDX)))),
     ("hit_rate", lambda: 0.0 <= _v().hit_rate(IDX) <= 1.0),
     ("improve", lambda: _v().hit_rate(_v().optimize(IDX)) >= _v().hit_rate(IDX)),
     ("det", lambda: _v().optimize(IDX) == _v().optimize(IDX)),
